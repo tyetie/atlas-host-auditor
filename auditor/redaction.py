@@ -66,7 +66,7 @@ PRESERVED_HOSTS = {
 }
 
 PRESERVED_IP_LITERALS = {
-    "0.0.0.0",
+    "0.0.0.0",  # nosec B104: allowlisted literal for redaction, not a socket bind
     "127.0.0.1",
     "::",
     "::1",
