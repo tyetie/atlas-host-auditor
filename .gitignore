@@ -1,0 +1,10 @@
+.env
+*.env
+!.env.example
+reports/
+*.json.local
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.log

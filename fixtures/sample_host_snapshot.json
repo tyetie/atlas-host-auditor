@@ -1,0 +1,147 @@
+{
+  "host": "edge-prod-01.example.internal",
+  "generated_at": "2026-12-23T12:00:00Z",
+  "reference_time": "2026-12-23T12:00:00Z",
+  "ssh": {
+    "PermitRootLogin": "no",
+    "PasswordAuthentication": "no",
+    "PubkeyAuthentication": "yes",
+    "MaxAuthTries": 6,
+    "X11Forwarding": "no",
+    "PermitEmptyPasswords": "no",
+    "KbdInteractiveAuthentication": "no",
+    "AllowUsers": "ops-admin@198.51.100.14"
+  },
+  "ufw": {
+    "status": "active",
+    "default_incoming": "deny",
+    "default_outgoing": "allow",
+    "rules": [
+      {
+        "to": "443/tcp",
+        "action": "ALLOW IN",
+        "from": "Anywhere"
+      },
+      {
+        "to": "22/tcp",
+        "action": "LIMIT IN",
+        "from": "203.0.113.25"
+      },
+      {
+        "to": "5432/tcp",
+        "action": "ALLOW IN",
+        "from": "Anywhere"
+      }
+    ]
+  },
+  "docker": {
+    "containers": [
+      {
+        "name": "reverse-proxy",
+        "image": "caddy:2.8-alpine",
+        "security_opt": ["no-new-privileges:true"],
+        "restart_policy": "unless-stopped",
+        "readonly_rootfs": true,
+        "privileged": false,
+        "user": "1000:1000",
+        "mounts": [
+          {
+            "source": "/srv/proxy/config",
+            "destination": "/etc/caddy",
+            "rw": false,
+            "type": "bind"
+          }
+        ]
+      },
+      {
+        "name": "billing-api",
+        "image": "registry.example.internal/billing-api:1.4.2",
+        "security_opt": [],
+        "restart_policy": "unless-stopped",
+        "readonly_rootfs": false,
+        "privileged": false,
+        "user": "1001:1001",
+        "mounts": [
+          {
+            "source": "/srv/billing/data",
+            "destination": "/var/lib/billing",
+            "rw": true,
+            "type": "bind"
+          }
+        ],
+        "env": {
+          "API_TOKEN": "demo-placeholder-not-a-real-credential"
+        }
+      },
+      {
+        "name": "backup-agent",
+        "image": "registry.example.internal/backup-agent:0.9.0",
+        "security_opt": ["no-new-privileges:true"],
+        "restart_policy": "no",
+        "readonly_rootfs": true,
+        "privileged": false,
+        "user": "root",
+        "mounts": [
+          {
+            "source": "/var/run/docker.sock",
+            "destination": "/var/run/docker.sock",
+            "rw": true,
+            "type": "bind"
+          }
+        ]
+      }
+    ]
+  },
+  "tls": {
+    "endpoints": [
+      {
+        "target": "app.example.internal:443",
+        "not_after": "2027-03-01T12:00:00Z",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      {
+        "target": "admin.example.internal:443",
+        "not_after": "2027-01-10T12:00:00Z",
+        "protocol": "TLSv1.2",
+        "cipher": "ECDHE-RSA-AES128-GCM-SHA256"
+      },
+      {
+        "target": "legacy.example.internal:8443",
+        "not_after": "2026-12-27T12:00:00Z",
+        "protocol": "TLSv1.1",
+        "cipher": "DES-CBC3-SHA"
+      }
+    ]
+  },
+  "timers": {
+    "timers": [
+      {
+        "unit": "restic-backup.timer",
+        "active": true,
+        "last_run": "2026-12-23T08:00:00Z",
+        "next_run": "2026-12-24T08:00:00Z",
+        "last_result": "success",
+        "max_age_hours": 24,
+        "backup_size_bytes": 482910208
+      },
+      {
+        "unit": "pg-dump-backup.timer",
+        "active": true,
+        "last_run": "2026-12-22T06:00:00Z",
+        "next_run": "2026-12-23T18:00:00Z",
+        "last_result": "success",
+        "max_age_hours": 24,
+        "backup_size_bytes": 104857600
+      },
+      {
+        "unit": "certbot-renew.timer",
+        "active": true,
+        "last_run": "2026-12-20T03:00:00Z",
+        "next_run": "2026-12-24T03:00:00Z",
+        "last_result": "exit-code",
+        "max_age_hours": 24
+      }
+    ]
+  }
+}
